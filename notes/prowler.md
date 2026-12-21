@@ -1,5 +1,6 @@
 # How Prowler links requirement to checks to findings, compared with CCCF's control to KPI to operational metrics.
 - Prowler uses overlap control activities and control assessment methods to satisfy multiple controls. This simplifies reporting on the security posture and metrics gathering while still satisfying differing compliance requirements
+- Prowler provides the raw metrics - the KPI and security posture target is a layer that I have to build on top. 
 # Gaps: what Prowler doesn't give me that CCCF needs. 
 - Does Prowler allow you to group by attack surface? What about organizing different environments (AWS, Azure, Google) under different attack surfaces - since this is the roll up model that the current security posture uses?
 - Prowler allows control grouping but it doesn't seem like you can differentiate owner and operator by merely using the basic tagging function.
