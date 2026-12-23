@@ -5,10 +5,10 @@
 
 ## 1. Scope
 - Product: The product development, source code, build pipelines. A breach here could reach customers through shipped software.
-- - Sales: Manages customer contracts, customer accounts, customer data. A breach here exposes customer information and contractual details.
+- Sales: Manages customer contracts, customer accounts, customer data. A breach here exposes customer information and contractual details.
 
 | Account | Fake ID | Environment | Attack surface | Owner | Operator |
-|---|---|---|---|---|---|---|---|---|---|
+|---|---|---|---|---|---|
 | prod-build | 111111111111 | Production | Product | VP Engineering | Platform team lead | 
 | dev-sandbox | 222222222222 | Development | Product | VP Engineering | Developer tools team |
 | sales-crm | 333333333333 | Production | Sales | VP Sales Operations | IT systems manager |
@@ -17,15 +17,15 @@
 
 | Control | KPI | Metric | CIS ID | Prowler check | What gets counted | Pass condition | Threshold | Why this threshold |
 |---|---|---|---|---|---|---|---|---|
-| Strong authentication | % of authentication requirements met | Root MFA | 2.4 | iam_root_mfa_enabled | Per account (root user) | Root has MFA | 100% |  |
+| Strong authentication | % of authentication requirements met | Root MFA | 2.4 | iam_root_mfa_enabled | Per account (root user) | Root has MFA | 100% | one failure makes account vulnerable to breach if password is stolen, and the fix is quick. |
 | Strong authentication | | Console users have MFA | 2.9 | iam_user_mfa_enabled_console_access | Per IAM user with a console password | User has MFA | 100% | one failure is one account a stolen password could open, and the fix is quick. |
-| Strong authentication | | Password minimum length | 2.7 | iam_password_policy_minimum_length_14 | Per account (one policy) | Minimum length is 14 or more | 100% |  |
-| Strong authentication | | Password reuse prevented | 2.8 | iam_password_policy_reuse_24 | Per account (one policy) | Reuse is blocked | 100% |  |
+| Strong authentication | | Password minimum length | 2.7 | iam_password_policy_minimum_length_14 | Per account (one policy) | Minimum length is 14 or more | 100% | one failure is one account vulnerable to password theft, and the fix is quick. |
+| Strong authentication | | Password reuse prevented | 2.8 | iam_password_policy_reuse_24 | Per account (one policy) | Reuse is blocked | 100% | one failure is one account vulnerable to password theft, and the fix is quick. |
 | Credential hygiene | % of credentials that are current and safe | Access keys rotated | 2.13 | iam_rotate_access_key_90_days | Per access key | Key is 90 days old or newer | 95% | tolerates keys mid-rotation, but a persistent lag should show up. |
-| Credential hygiene | | Unused credentials disabled | 2.11 | iam_user_accesskey_unused, iam_user_console_access_unused | Per credential (key or console password) | Not unused for 45 days or more | 95% | tolerates employee leave, but persistent lag should show up. |
-| Credential hygiene | | No root access key | 2.3 | iam_no_root_access_key | Per account (root user) | Root has no access key | 100% |  |
-| Least privilege | % of identities without excess access | No full admin policies | 2.15 | iam_aws_attached_policy_no_administrative_privileges, iam_customer_attached_policy_no_administrative_privileges | Per attached policy | No policy grants full admin | 0 unapproved failures, 1 approved failure for break glass acount | 1 approved failure for break glass acount. |
-| Least privilege | | % of IAM users with no directly attached or inline policies | 2.14 | iam_policy_attached_only_to_group_or_roles | Per IAM user | User has no policies attached directly | 90% | Documented exceptions permitted with explicit end dates. 100% pass by documented end dates of exceptions. |
+| Credential hygiene | | Unused credentials disabled | 2.11 | iam_user_accesskey_unused, iam_user_console_access_unused | Per credential (key or console password) | No enabled credential has gone unused for 45 days or more | 95% | tolerates employee leave, but persistent lag should show up. |
+| Credential hygiene | | No root access key | 2.3 | iam_no_root_access_key | Per account (root user) | Root has no access key | 100% | one failure widens scope of data breach, and the fix is quick |
+| Least privilege | % of identities without excess access | No full admin policies | 2.15 | iam_aws_attached_policy_no_administrative_privileges, iam_customer_attached_policy_no_administrative_privileges | Per attached policy | No policy grants full admin | 0 unapproved failures| Harm per failure doesn't shrink as safe policies are added, so a percentage would hide it. A break-glass identity may be approved as an exception, recorded with an approver, compensating controls and an expiry date.|
+| Least privilege | | Permissions through groups | 2.14 | iam_policy_attached_only_to_group_or_roles | Per IAM user. % of IAM users with no directly attached or inline policies | User has no policies attached directly | 90% | 90% now, rising to 100% by [date], as a clean-up glide path; any longer-term exception needs an approver and an end date. |
 
 ## 3. Measurement record
 Each measurement is one row describing one metric in one account at one point in time.
